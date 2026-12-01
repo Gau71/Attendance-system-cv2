@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Face Recognition Attendance — Live Browser Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#0f1f1a;--muted:#5b6b64;--line:#dbe6e0;--accent:#0e7c5b;--accent2:#0a5c44;--soft:#e6f4ee;--warn:#fff7e6;--radius:18px}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1210;--card:#151e1a;--ink:#eaf3ef;--muted:#9db3a9;--line:#26362f;--accent:#2ec49a;--accent2:#2ec49a;--soft:#17362b;--warn:#2a2416}}
+*{box-sizing:border-box}body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--accent)} button,input,select{min-height:44px;font:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 18px 48px}
+.hero{padding:28px 0 18px}.hero h1{font-size:clamp(30px,5vw,52px);line-height:.95;letter-spacing:-.03em;margin:10px 0 12px;max-width:700px}.hero p{color:var(--muted);max-width:640px;font-size:17px;margin:0}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--soft);color:var(--accent2);font-weight:800;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.stat b{font-size:28px;display:block;line-height:1}.stat span{color:var(--muted);font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:1.25fr .85fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h2{margin:0 0 6px;font-size:19px}.card p.sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.camwrap{position:relative;background:#0a0f0d;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+video{width:100%;height:100%;object-fit:cover;display:block}
+canvas.overlay{position:absolute;inset:0;width:100%;height:100%}
+.cam-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfe8dd;text-align:center;padding:24px;gap:8px}
+.cam-empty strong{font-size:18px;color:#fff}.cam-empty span{font-size:14px;opacity:.85;max-width:340px}
+.status{margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:700}
+.status.warn{background:var(--warn)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer;background:var(--accent);color:#fff}
+.btn.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label{font-weight:800;font-size:13px;display:block;margin:14px 0 6px}
+input{width:100%;border:1px solid var(--line);border-radius:12px;padding:0 13px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{background:var(--soft);border:1px solid var(--line);padding:7px 11px;border-radius:999px;font-size:13px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:11px 8px;border-bottom:1px solid var(--line)}
+.badge{background:#dcfce7;color:#166534;padding:4px 9px;border-radius:999px;font-weight:800;font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.step i{width:38px;height:38px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:800;margin-bottom:10px}.step h3{margin:0 0 6px}.step p{margin:0;color:var(--muted);font-size:14px}
+code{font-family:"JetBrains Mono",monospace}
+.note{font-size:13px;color:var(--muted)}
+.about{margin-top:16px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+.about h2{margin:0 0 8px}
+.about p{color:var(--muted);margin:0 0 10px;font-size:15px}
+.info-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.info-list li{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.info-list b{display:block;font-size:13px;color:var(--muted);letter-spacing:.02em}
+.info-list span{font-weight:700}
+.footer-note{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:820px){.grid,.steps,.about{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="pill"><span class="dot"></span> LIVE BROWSER DEMO • NO SERVER NEEDED</span>
+    <h1>Face Recognition Attendance System</h1>
+    <p>This is a simple and smart attendance system. Enroll a face with the camera, and the system learns it in the browser. When it sees the same face again, it marks the attendance on its own.</p>
+    <div class="btnrow">
+      <button class="btn" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">▶ &nbsp;Try Live Demo</button>
+      <button class="btn secondary" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">View Attendance Register</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="sReg">0</b><span>Registered Faces</span></div>
+    <div class="stat"><b id="sPresent">0</b><span>Present Today</span></div>
+    <div class="stat"><b id="sStatus">—</b><span>Model Status</span></div>
+    <div class="stat"><b id="sDate">—</b><span>Today's Date</span></div>
+  </div>
+
+  <div class="grid" id="demo">
+    <section class="card">
+      <h2>📷 Live Camera</h2>
+      <p class="sub">First start the camera. Then enroll a face or turn on the attendance scan. You will see a box and the name on the face, live.</p>
+      <div class="camwrap">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="overlay" class="overlay"></canvas>
+        <div class="cam-empty" id="camEmpty">
+          <strong>Camera is off</strong>
+          <span>Click “Start Camera” below and allow camera permission. This demo works on both laptop and mobile.</span>
+        </div>
+      </div>
+      <div class="status" id="statusBox">Loading the model… Internet is needed for the first time.</div>
+      <div class="btnrow">
+        <button class="btn" id="btnCam">Start Camera</button>
+        <button class="btn secondary" id="btnStop" disabled>Stop Camera</button>
+        <button class="btn secondary" id="btnScan">Turn Attendance Scan On / Off</button>
+      </div>
+      <p class="note" style="margin-top:12px">Privacy: Face data stays only in this tab. Close the page and the data is gone. Nothing is sent to any server.</p>
+    </section>
+
+    <aside style="display:grid;gap:16px">
+      <section class="card">
+        <h2>1 · Enroll a New Face</h2>
+        <p class="sub">Enter the name and ID, look at the camera, and click Enroll. It is quick and easy.</p>
+        <label for="name">Student Name</label>
+        <input id="name" placeholder="e.g. Gautam Sahu" autocomplete="off"/>
+        <label for="roll">Roll No. / ID</label>
+        <input id="roll" placeholder="e.g. 101" autocomplete="off"/>
+        <div class="btnrow"><button class="btn" id="btnEnroll" style="flex:1">＋ Enroll Face</button></div>
+        <div id="chips" class="chips"><span class="note">No face is registered yet.</span></div>
+      </section>
+
+      <section class="card">
+        <h2>2 · How Attendance Works</h2>
+        <p class="sub" style="margin-bottom:8px">After you enroll, turn on <b>Attendance Scan</b>. When a registered face comes in front of the camera:</p>
+        <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:14px">
+          <li>The face is matched with the saved faces</li>
+          <li>An entry is added below with the name and time</li>
+          <li>The same person does not get two entries</li>
+          <li>An unknown face shows “Unknown” and no entry is added</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card" id="register" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <div><h2 style="margin:0">📋 Today's Attendance Register</h2><p class="sub" style="margin:4px 0 0">Your live attendance record. You can also download it as a CSV file.</p></div>
+      <div class="btnrow" style="margin:0">
+        <button class="btn secondary" id="btnDemo">Add Demo Entry</button>
+        <button class="btn" id="btnCsv">⬇ Download CSV</button>
+        <button class="btn secondary" id="btnClear">Clear</button>
+      </div>
+    </div>
+    <div style="overflow:auto;margin-top:8px">
+      <table><thead><tr><th>#</th><th>Name</th><th>ID</th><th>Time</th><th>Status</th></tr></thead><tbody id="tbody"><tr><td colspan="5" style="color:var(--muted)">No attendance yet. Enroll a face and turn on the scan — or click “Add Demo Entry” to see the format.</td></tr></tbody></table>
+    </div>
+  </section>
+
+  <div class="steps">
+    <div class="step"><i>1</i><h3>Capture</h3><p>The camera finds your face. The browser uses a small face detector to do this work fast.</p></div>
+    <div class="step"><i>2</i><h3>Enroll</h3><p>Each face gets a special 128-point code. This code is the identity of the person.</p></div>
+    <div class="step"><i>3</i><h3>Recognize and Mark</h3><p>The live face code is matched with the saved faces. When it matches, attendance is marked with name, ID and time.</p></div>
+  </div>
+
+  <section class="card about" id="about">
+    <div>
+      <h2>About the Developer</h2>
+      <p>Hello, I am <b style="color:var(--ink)">Gautam Sahu</b>. I built this Face Recognition Attendance System to make attendance fast, easy and paper-free for classes, coaching and offices.</p>
+      <p>I am an M.Tech student in Information Technology at MITS Gwalior. My work is in Machine Learning, Computer Vision and AI security. This project uses face detection and face matching that runs fully in the browser — no server is needed.</p>
+      <p>If you want to see more of my work, please visit my portfolio and GitHub below.</p>
+      <div class="btnrow">
+        <a class="btn" href="https://gau71.github.io/gautam.github.io/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">View My Portfolio</a>
+        <a class="btn secondary" href="https://github.com/Gau71" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">My GitHub</a>
+      </div>
+    </div>
+    <div>
+      <ul class="info-list">
+        <li><b>NAME</b><span>Gautam Sahu</span></li>
+        <li><b>ROLE</b><span>M.Tech Student • AI / ML Developer</span></li>
+        <li><b>COLLEGE</b><span>MITS Gwalior — Department of Information Technology</span></li>
+        <li><b>PROJECT</b><span>Face Recognition Attendance System</span></li>
+        <li><b>SKILLS USED</b><span>JavaScript, face-api.js, Computer Vision, Web Camera API</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="footer-note">Made by Gautam Sahu • Face Recognition Attendance System • Live demo runs only in your browser</p>
+</div>
+
+<script>
+var video=document.getElementById('video'), overlay=document.getElementById('overlay'), statusBox=document.getElementById('statusBox');
+var stream=null, modelsReady=false, scanning=false, scanTimer=null;
+var people=[]; // {name, roll, descriptor:Float32Array}
+var attendance=[]; // {name, roll, time}
+document.getElementById('sDate').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+
+function setStatus(msg,warn){ statusBox.textContent=msg; statusBox.className='status'+(warn?' warn':''); }
+function updateStats(){ document.getElementById('sReg').textContent=people.length; document.getElementById('sPresent').textContent=attendance.length; document.getElementById('sStatus').textContent=modelsReady?'Ready':'Loading'; }
+
+async function loadModels(){
+  try{
+    var base='https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights/';
+    await faceapi.nets.tinyFaceDetector.loadFromUri(base);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(base);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(base);
+    modelsReady=true; setStatus('✅ Model is ready. Now start the camera and enroll a face.'); updateStats();
+  }catch(e){ setStatus('⚠ The model did not load. Please check your internet and refresh the page.',true); }
+}
+if(window.faceapi){ loadModels(); } else { setStatus('⚠ The face library did not load. Please check your internet and refresh the page.',true); }
+
+document.getElementById('btnCam').onclick=async function(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    video.srcObject=stream; document.getElementById('camEmpty').style.display='none';
+    document.getElementById('btnStop').disabled=false; this.disabled=true;
+    setStatus('📷 Camera is on. Keep your face in good light and look straight at the camera.');
+  }catch(e){ setStatus('⚠ Camera permission was not given. Please allow the camera in your browser settings and try again.',true); }
+};
+document.getElementById('btnStop').onclick=function(){
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});} stream=null; video.srcObject=null;
+  document.getElementById('camEmpty').style.display='flex'; document.getElementById('btnCam').disabled=false; this.disabled=true;
+  scanning=false; if(scanTimer) clearInterval(scanTimer);
+  var ctx=overlay.getContext('2d'); ctx.clearRect(0,0,overlay.width,overlay.height);
+};
+
+async function detectOnce(){
+  if(!modelsReady){ setStatus('⚠ The model is not ready yet. Please wait a moment.',true); return null; }
+  if(!stream){ setStatus('⚠ Please start the camera first.',true); return null; }
+  var det=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptor();
+  return det||null;
+}
+
+document.getElementById('btnEnroll').onclick=async function(){
+  var name=document.getElementById('name').value.trim(), roll=document.getElementById('roll').value.trim();
+  if(!name||!roll){ setStatus('⚠ Please enter both Name and Roll No. / ID.',true); return; }
+  if(people.some(function(p){return p.roll===roll;})){ setStatus('⚠ A face with this ID is already registered.',true); return; }
+  setStatus('🔍 Looking for your face… Please look at the camera.');
+  var det=await detectOnce(); if(!det) return;
+  if(!det){ setStatus('⚠ No face was found. Please add more light and come closer to the camera.',true); return; }
+  people.push({name:name,roll:roll,descriptor:det.descriptor});
+  renderChips(); updateStats();
+  setStatus('✅ Face enrolled for '+name+'! Now turn on Attendance Scan to test it.');
+  document.getElementById('name').value=''; document.getElementById('roll').value='';
+};
+function renderChips(){
+  var c=document.getElementById('chips');
+  c.innerHTML=people.length?people.map(function(p){return '<span class="chip">👤 '+escapeHtml(p.name)+' • ID '+escapeHtml(p.roll)+'</span>';}).join(''):'<span class="note">No face is registered yet.</span>';
+}
+function escapeHtml(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function bestMatch(desc){
+  var best=null,bestDist=0.6;
+  people.forEach(function(p){ var dist=faceapi.euclideanDistance(p.descriptor,desc); if(dist<bestDist){bestDist=dist;best=p;} });
+  return best;
+}
+function markPresent(p){
+  if(attendance.some(function(a){return a.roll===p.roll;})) return false;
+  attendance.push({name:p.name,roll:p.roll,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});
+  renderTable(); updateStats(); return true;
+}
+function renderTable(){
+  var tb=document.getElementById('tbody');
+  if(!attendance.length){ tb.innerHTML='<tr><td colspan="5" style="color:var(--muted)">No attendance yet.</td></tr>'; return; }
+  tb.innerHTML=attendance.map(function(a,i){return '<tr><td>'+(i+1)+'</td><td><b>'+escapeHtml(a.name)+'</b></td><td>'+escapeHtml(a.roll)+'</td><td>'+a.time+'</td><td><span class="badge">✓ PRESENT</span></td></tr>';}).join('');
+}
+
+document.getElementById('btnScan').onclick=function(){
+  if(!stream){ setStatus('⚠ Please start the camera first.',true); return; }
+  if(!people.length){ setStatus('⚠ Please enroll at least one face first.',true); return; }
+  scanning=!scanning;
+  if(scanning){
+    setStatus('🟢 Attendance Scan is ON — Bring a registered face in front of the camera. Attendance will be marked on its own.');
+    scanTimer=setInterval(async function(){
+      if(!scanning||!video.videoWidth) return;
+      var dets=await faceapi.detectAllFaces(video,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptors();
+      var dims=faceapi.matchDimensions(overlay,video,true); var ctx=overlay.getContext('2d'); ctx.clearRect(0,0,overlay.width,overlay.height);
+      var resized=faceapi.resizeResults(dets,dims);
+      resized.forEach(function(d,i){
+        var m=bestMatch(dets[i].descriptor);
+        var label=m?m.name+' ('+m.roll+')':'Unknown';
+        new faceapi.draw.DrawBox(d.detection.box,{label:label}).draw(overlay);
+        if(m && markPresent(m)){ setStatus('✅ Attendance marked for: '+m.name+' • '+new Date().toLocaleTimeString('en-IN')); }
+      });
+    },700);
+  } else {
+    if(scanTimer) clearInterval(scanTimer);
+    var ctx2=overlay.getContext('2d'); ctx2.clearRect(0,0,overlay.width,overlay.height);
+    setStatus('Scan is off. Click Attendance Scan to turn it on again.');
+  }
+};
+
+document.getElementById('btnDemo').onclick=function(){
+  var demoName='Demo Student', demoRoll='DEMO-01';
+  if(attendance.some(function(a){return a.roll===demoRoll;})){ setStatus('The demo entry is already in the register.'); return; }
+  attendance.push({name:demoName,roll:demoRoll,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});
+  renderTable(); updateStats(); setStatus('Demo entry added — Real attendance will come from the camera scan.');
+};
+document.getElementById('btnClear').onclick=function(){ attendance=[]; renderTable(); updateStats(); setStatus('Register cleared.'); };
+document.getElementById('btnCsv').onclick=function(){
+  if(!attendance.length){ setStatus('⚠ Please mark attendance first, then download the CSV.',true); return; }
+  var rows=[['Name','ID','Date','Time','Status']].concat(attendance.map(function(a){return [a.name,a.roll,new Date().toLocaleDateString('en-IN'),a.time,'Present'];}));
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='attendance_'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+updateStats();
+</script>
+</body>
+</html>
